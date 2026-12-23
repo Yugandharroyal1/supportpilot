@@ -1,3 +1,14 @@
+---
+title: SupportPilot
+emoji: 🛠️
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: RAG support agent that answers, escalates, or refuses
+---
+
 # SupportPilot
 
 An AI customer-support agent for a fictional appliance company (Brightline Appliance Co).
@@ -69,6 +80,8 @@ tests/test_agent.py                unit tests
 
 ## Run it
 ```
+uvicorn supportpilot.api:app                   # web app at http://127.0.0.1:8000
+
 pip install -r requirements.txt
 python -m supportpilot.evaluate --compare                       # v1 vs v2
 python -m supportpilot.tune                                     # tune on validation set
