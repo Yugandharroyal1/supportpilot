@@ -1,0 +1,10 @@
+Account Help
+
+## Reset my password
+Select Forgot Password on the sign-in page. We will email you a reset link that expires in 30 minutes.
+
+## Register my appliance
+Register your appliance from the Products page in your account using the serial number on the label inside the door.
+
+## Update my address
+Open Account Settings and select Addresses. Changes apply to future orders only.

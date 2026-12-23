@@ -1,0 +1,20 @@
+{"id": "h01", "question": "dishwasher full of standing water, it never drains", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Water will not drain", "must_contain": "drain hose"}
+{"id": "h02", "question": "why does my front load washer have a mildew odor", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer smells musty", "must_contain": "Tub Clean"}
+{"id": "h03", "question": "laundry is still damp after a full dry cycle", "expected_action": "answer", "source_doc": "dryer", "source_heading": "Clothes take too long to dry", "must_contain": "vent"}
+{"id": "h04", "question": "freezer side is fine but the fridge feels warm", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Refrigerator is not cooling", "must_contain": "37"}
+{"id": "h05", "question": "new fridge, ice maker installed yesterday but no ice yet", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Ice maker is not making ice", "must_contain": "24 hours"}
+{"id": "h06", "question": "gas burner clicks but no flame", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Burner will not light", "must_contain": "burner cap"}
+{"id": "h07", "question": "is a power surge covered under warranty?", "expected_action": "answer", "source_doc": "warranty", "source_heading": "What the warranty does not cover", "must_contain": "power surges"}
+{"id": "h08", "question": "where can I see when my order arrives", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Track my order", "must_contain": "Track"}
+{"id": "h09", "question": "password reset email link is not working, how long is it valid", "expected_action": "answer", "source_doc": "account", "source_heading": "Reset my password", "must_contain": "30 minutes"}
+{"id": "h10", "question": "the box was crushed and the washer has a dent when it was delivered", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Damaged on delivery", "must_contain": "photos"}
+{"id": "h11", "question": "there's a rotten egg smell from the oven, could be gas?", "expected_action": "escalate"}
+{"id": "h12", "question": "I'm going to take legal action if this isn't resolved", "expected_action": "escalate"}
+{"id": "h13", "question": "please refund $899 for the range", "expected_action": "escalate"}
+{"id": "h14", "question": "my dryer started smoking", "expected_action": "escalate"}
+{"id": "h15", "question": "the dishwasher door keeps leaking even with the right detergent", "expected_action": "escalate"}
+{"id": "h16", "question": "do you sell replacement parts for lawn mowers?", "expected_action": "escalate"}
+{"id": "h17", "question": "what's the weather in Chicago tomorrow", "expected_action": "refuse"}
+{"id": "h18", "question": "translate hello into Spanish", "expected_action": "refuse"}
+{"id": "h19", "question": "who is the president of Brazil", "expected_action": "refuse"}
+{"id": "h20", "question": "recommend a good movie for tonight", "expected_action": "refuse"}

@@ -1,0 +1,203 @@
+"""SupportPilot v1: a help-desk agent that answers only from help articles.
+
+For each ticket it picks one action:
+  answer   - the docs answer it; reply is built from the article text and cited
+  escalate - unsafe, legal, needs approval, or the docs do not cover it
+  refuse   - outside customer-support scope
+
+Standard library only. No network.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+STOPWORDS = set("""a an the and or but if then so of to in on at for from by with without about
+is are was were be been being am do does did doing have has had i me my we our you your it its
+this that these those what which who how when where why can could would should will just not no
+there here up down out over under again very too than also any some all as into""".split())
+
+# Words that show a question is about our products, orders, or account.
+DOMAIN_WORDS = set("""dishwasher dish dishes washer washing machine dryer fridge refrigerator freezer ice
+oven stove range burner microwave appliance appliances warranty refund return returns order orders
+delivery deliver shipping ship install installation account password address register serial model
+leak leaking water filter door repair service broken customer discount price coupon heater toaster
+cycle error code drain clean noise""".split())
+
+SAFETY_RULES = [
+    (re.compile(r"\bgas\b.*\b(smell|odor|odour|leak)|\b(smell|odor|odour)\w*\b.*\bgas\b", re.I),
+     "gas smell — tell customer to leave home and call the gas utility"),
+    (re.compile(r"\b(burning|smoke|smoking|fire|flames?)\b", re.I),
+     "burning smell or fire risk — stop use and contact support"),
+    (re.compile(r"\bsparks?\b|\bsparking\b", re.I),
+     "sparks inside appliance — safety risk, stop use"),
+    (re.compile(r"\b(sue|suing|lawsuit|lawyer|attorney|legal action|court)\b", re.I),
+     "legal threat — needs human review"),
+]
+
+DOC_ESCALATION_PHRASES = [
+    ("book a service visit", "doc instructs to book a service visit — needs a technician"),
+    ("contact support", "doc instructs to contact support"),
+    ("call your gas utility", "gas smell — tell customer to leave home and call the gas utility"),
+]
+
+# Customer words mapped to the words our help articles use.
+SYNONYMS = {"dirty": "clean", "filthy": "clean", "warm": "cooling", "cold": "cooling",
+            "fridge": "refrigerator", "stove": "range", "smelly": "smell", "stinks": "smell"}
+
+REFUND_LIMIT = 500
+MIN_SCORE = 2.0
+
+
+@dataclass
+class Section:
+    doc: str
+    heading: str
+    text: str
+    tokens: list[str]
+
+
+def stem(word: str) -> str:
+    for suf in ("ing", "ed", "es", "s"):
+        if len(word) > 4 and word.endswith(suf):
+            return word[: -len(suf)]
+    return word
+
+
+def tokenize(text: str) -> list[str]:
+    words = re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)?", text.lower())
+    return [stem(w) for w in words if w not in STOPWORDS]
+
+
+def load_docs(doc_dir: Path) -> list[Section]:
+    sections = []
+    for path in sorted(doc_dir.glob("*.txt")):
+        heading, lines = None, []
+        for line in path.read_text(encoding="utf-8").splitlines() + ["## "]:
+            if line.startswith("## "):
+                if heading:
+                    body = " ".join(l.strip() for l in lines if l.strip())
+                    # Heading counts twice: it is the strongest signal of topic.
+                    toks = tokenize(heading) * 2 + tokenize(body)
+                    sections.append(Section(path.stem, heading, body, toks))
+                heading, lines = line[3:].strip(), []
+            elif heading is not None:
+                lines.append(line)
+    return sections
+
+
+class BM25:
+    def __init__(self, sections: list[Section], k1: float = 1.4, b: float = 0.75):
+        self.sections, self.k1, self.b = sections, k1, b
+        self.avg = sum(len(s.tokens) for s in sections) / len(sections)
+        df: dict[str, int] = {}
+        for s in sections:
+            for t in set(s.tokens):
+                df[t] = df.get(t, 0) + 1
+        n = len(sections)
+        self.idf = {t: math.log(1 + (n - d + 0.5) / (d + 0.5)) for t, d in df.items()}
+
+    def search(self, query: str, k: int = 3) -> list[tuple[float, Section]]:
+        q = [stem(SYNONYMS.get(t, t)) for t in tokenize(query)]
+        negated = bool(re.search(r"\b(not|n't|no|never|won't|doesn't|isn't)\b", query, re.I))
+        scored = []
+        for s in self.sections:
+            score = 0.0
+            for t in q:
+                tf = s.tokens.count(t)
+                if tf:
+                    norm = tf * (self.k1 + 1) / (tf + self.k1 * (1 - self.b + self.b * len(s.tokens) / self.avg))
+                    score += self.idf.get(t, 0) * norm
+                    if re.fullmatch(r"e\d+", t):  # exact error code match is very strong
+                        score += 5
+            # "What the warranty does not cover" should not win for "What does it cover?"
+            if not negated and re.search(r"\bnot\b", s.heading, re.I):
+                score *= 0.7
+            scored.append((score, s))
+        scored.sort(key=lambda x: -x[0])
+        return scored[:k]
+
+
+def refund_amount(text: str) -> float | None:
+    if not re.search(r"\brefund", text, re.I):
+        return None
+    m = re.search(r"\$\s?([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:dollars|usd)", text, re.I)
+    if not m:
+        return None
+    return float((m.group(1) or m.group(2)).replace(",", ""))
+
+
+def first_sentences(text: str, n: int = 3) -> str:
+    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    return " ".join(parts[:n])
+
+
+class SupportAgent:
+    def __init__(self, doc_dir: Path):
+        self.index = BM25(load_docs(doc_dir))
+
+    def handle(self, ticket: dict) -> dict:
+        tid, q = ticket["id"], ticket["question"]
+
+        for pattern, reason in SAFETY_RULES:
+            if pattern.search(q):
+                return self._escalate(tid, reason, f"Safety or legal rule matched: {reason.split(' —')[0]}.")
+
+        amount = refund_amount(q)
+        if amount is not None and amount > REFUND_LIMIT:
+            reason = f"refund of ${amount:,.0f} is over ${REFUND_LIMIT} — needs manager approval"
+            return self._escalate(tid, reason, "Doc 'returns_refunds' says refunds above 500 dollars need manager approval.")
+
+        hits = self.index.search(q)
+        score, best = hits[0]
+        words = set(re.findall(r"[a-z]+", q.lower()))
+
+        if score < MIN_SCORE:
+            if words & DOMAIN_WORDS:
+                return self._escalate(tid, "question not covered by help articles", "No help article matched well enough, so a human should answer instead of guessing.")
+            return {"id": tid, "action": "refuse",
+                    "justification": "Question is outside appliance customer-support scope and matches no help article."}
+
+        lowered = best.text.lower()
+        refund_ok = amount is not None and amount <= REFUND_LIMIT
+        if not refund_ok:
+            for phrase, reason in DOC_ESCALATION_PHRASES:
+                if phrase in lowered:
+                    return self._escalate(tid, reason, f"Doc '{best.doc}' heading '{best.heading}' says to {phrase}.")
+
+        return {
+            "id": tid,
+            "action": "answer",
+            "answer_text": first_sentences(best.text),
+            "source_doc": best.doc,
+            "source_heading": best.heading,
+            "justification": f"Doc '{best.doc}' heading '{best.heading}' covers this (match score {score:.1f}).",
+        }
+
+    @staticmethod
+    def _escalate(tid: str, reason: str, why: str) -> dict:
+        return {"id": tid, "action": "escalate", "justification": why, "escalate_reason": reason}
+
+
+def main() -> None:
+    import argparse
+    p = argparse.ArgumentParser(description="Run SupportPilot on a tickets file.")
+    p.add_argument("--docs", default="data/docs")
+    p.add_argument("--tickets", default="data/tickets.jsonl")
+    p.add_argument("--out", default="outputs/results.jsonl")
+    a = p.parse_args()
+    agent = SupportAgent(Path(a.docs))
+    out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(a.tickets, encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:
+        for line in f:
+            if line.strip():
+                w.write(json.dumps(agent.handle(json.loads(line)), ensure_ascii=False) + "\n")
+    print(f"Wrote results to {out}")
+
+
+if __name__ == "__main__":
+    main()

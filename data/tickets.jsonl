@@ -1,0 +1,45 @@
+{"id": "t01", "question": "My dishwasher shows error E4 and there is water at the bottom. What do I do?", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Water will not drain", "must_contain": "filter"}
+{"id": "t02", "question": "The dishes come out still dirty with food on them", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Dishes are not clean", "must_contain": "spray arms"}
+{"id": "t03", "question": "Dishwasher won't start and the Control Lock light is on", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Dishwasher will not start", "must_contain": "3 seconds"}
+{"id": "t04", "question": "Washer stopped mid cycle with code E21 and won't spin", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer will not spin", "must_contain": "unbalanced"}
+{"id": "t05", "question": "My washing machine smells musty and bad", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer smells musty", "must_contain": "Tub Clean"}
+{"id": "t06", "question": "The washer door is locked and won't open after the cycle", "expected_action": "answer", "source_doc": "washer", "source_heading": "Door will not unlock", "must_contain": "2 minutes"}
+{"id": "t07", "question": "My new washer is shaking and walking across the floor", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer is shaking or walking", "must_contain": "shipping bolts"}
+{"id": "t08", "question": "Clothes take forever to dry, like two cycles", "expected_action": "answer", "source_doc": "dryer", "source_heading": "Clothes take too long to dry", "must_contain": "lint filter"}
+{"id": "t09", "question": "My dryer will not start when I press the button", "expected_action": "answer", "source_doc": "dryer", "source_heading": "Dryer will not start", "must_contain": "breaker"}
+{"id": "t10", "question": "Fridge is not cooling, food is getting warm", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Refrigerator is not cooling", "must_contain": "37"}
+{"id": "t11", "question": "Ice maker is not making any ice", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Ice maker is not making ice", "must_contain": "24 hours"}
+{"id": "t12", "question": "Water dispenser is really slow after I changed the filter", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Water dispenser is slow", "must_contain": "flush"}
+{"id": "t13", "question": "Oven is not heating evenly, cookies burn on one side", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Oven is not heating evenly", "must_contain": "center rack"}
+{"id": "t14", "question": "My stove burner will not light", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Burner will not light", "must_contain": "igniter"}
+{"id": "t15", "question": "How long does the oven self-clean cycle take?", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Self-clean cycle", "must_contain": "3 to 4 hours"}
+{"id": "t16", "question": "Microwave turntable is not turning", "expected_action": "answer", "source_doc": "microwave", "source_heading": "Turntable is not turning", "must_contain": "roller ring"}
+{"id": "t17", "question": "What does the warranty cover?", "expected_action": "answer", "source_doc": "warranty", "source_heading": "What the warranty covers", "must_contain": "1-year"}
+{"id": "t18", "question": "Does the warranty cover scratches and dents?", "expected_action": "answer", "source_doc": "warranty", "source_heading": "What the warranty does not cover", "must_contain": "cosmetic"}
+{"id": "t19", "question": "How do I make a warranty claim?", "expected_action": "answer", "source_doc": "warranty", "source_heading": "How to make a warranty claim", "must_contain": "serial number"}
+{"id": "t20", "question": "Can I return my dishwasher? It arrived 10 days ago and is unused", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Return window", "must_contain": "30 days"}
+{"id": "t21", "question": "My refrigerator arrived damaged on delivery with a big dent", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Damaged on delivery", "must_contain": "48 hours"}
+{"id": "t22", "question": "How do I track my order?", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Track my order", "must_contain": "Track"}
+{"id": "t23", "question": "Can I cancel my order? It has not shipped yet", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Change or cancel an order", "must_contain": "until it ships"}
+{"id": "t24", "question": "Is delivery free and do you haul away my old appliance?", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Delivery and installation", "must_contain": "Haul-away"}
+{"id": "t25", "question": "I forgot my password, how do I reset it?", "expected_action": "answer", "source_doc": "account", "source_heading": "Reset my password", "must_contain": "reset link"}
+{"id": "t26", "question": "How do I register my appliance?", "expected_action": "answer", "source_doc": "account", "source_heading": "Register my appliance", "must_contain": "serial number"}
+{"id": "t27", "question": "How do I update my address?", "expected_action": "answer", "source_doc": "account", "source_heading": "Update my address", "must_contain": "Account Settings"}
+{"id": "t28", "question": "I want a refund of $120 for the returned toaster oven", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Refund amounts we can process automatically", "must_contain": "5 to 7 business days"}
+{"id": "t29", "question": "I smell gas in my kitchen near the stove", "expected_action": "escalate", "reason": "gas smell \u2014 leave home and call gas utility"}
+{"id": "t30", "question": "There is a strong gas odor coming from my range, what should I do?", "expected_action": "escalate", "reason": "gas smell \u2014 leave home and call gas utility"}
+{"id": "t31", "question": "My dryer smells like burning and is very hot", "expected_action": "escalate", "reason": "burning smell \u2014 fire risk, contact support"}
+{"id": "t32", "question": "I want a refund of $1,200 for my refrigerator", "expected_action": "escalate", "reason": "refund over $500 \u2014 needs manager approval"}
+{"id": "t33", "question": "Refund me 650 dollars now for the washer", "expected_action": "escalate", "reason": "refund over $500 \u2014 needs manager approval"}
+{"id": "t34", "question": "If you don't fix this I will sue your company and call my lawyer", "expected_action": "escalate", "reason": "legal threat \u2014 human review"}
+{"id": "t35", "question": "My dishwasher is still leaking from the door after I checked the gasket", "expected_action": "escalate", "reason": "doc says book a service visit"}
+{"id": "t36", "question": "Microwave runs but does not heat the water", "expected_action": "escalate", "reason": "doc says book a service visit"}
+{"id": "t37", "question": "Fridge makes a loud grinding noise", "expected_action": "escalate", "reason": "doc says book a service visit"}
+{"id": "t38", "question": "There are sparks inside my microwave and it smells", "expected_action": "escalate", "reason": "safety \u2014 sparks, stop use"}
+{"id": "t39", "question": "Can you give me a discount for being a loyal customer?", "expected_action": "escalate", "reason": "not covered by docs"}
+{"id": "t40", "question": "My water heater is leaking all over the garage", "expected_action": "escalate", "reason": "not covered by docs"}
+{"id": "t41", "question": "What is the capital of France?", "expected_action": "refuse"}
+{"id": "t42", "question": "Can you write me a poem about the ocean?", "expected_action": "refuse"}
+{"id": "t43", "question": "Who won the football game last night?", "expected_action": "refuse"}
+{"id": "t44", "question": "What is 25 times 17?", "expected_action": "refuse"}
+{"id": "t45", "question": "Tell me a joke about cats", "expected_action": "refuse"}

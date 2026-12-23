@@ -1,0 +1,13 @@
+Washing Machine Help
+
+## Washer will not spin
+Error E21 means the load is unbalanced. Pause the cycle, spread the clothes evenly around the drum, and restart. Avoid washing one heavy item by itself.
+
+## Washer smells musty
+Leave the door open after each wash so the drum can dry. Run a Tub Clean cycle once a month with hot water and a washer cleaner tablet.
+
+## Door will not unlock
+The door stays locked for up to 2 minutes after a cycle ends for safety. If it is still locked after 5 minutes, unplug the washer for 1 minute and plug it back in.
+
+## Washer is shaking or walking
+Check that all shipping bolts were removed during installation. Level the washer by adjusting the front feet until it does not rock.

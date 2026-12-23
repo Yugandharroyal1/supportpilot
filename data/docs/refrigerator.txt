@@ -1,0 +1,13 @@
+Refrigerator Help
+
+## Refrigerator is not cooling
+Check that the temperature is set to 37 F for the fridge and 0 F for the freezer. Make sure the vents inside are not blocked by food. Clean the condenser coils at the back every 6 months.
+
+## Ice maker is not making ice
+Make sure the ice maker switch is on and the water supply valve is open. A new ice maker needs 24 hours to make its first batch.
+
+## Water dispenser is slow
+Replace the water filter every 6 months. Hold the dispenser for 2 minutes after a new filter to flush air from the line.
+
+## Refrigerator is making loud noises
+A clicking or humming sound is normal when the compressor starts. A loud grinding sound may mean a fan problem, so book a service visit.
