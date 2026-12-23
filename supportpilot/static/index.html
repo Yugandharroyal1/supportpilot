@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupportPilot – AI support agent demo</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background:#f6f7f9; color:#1d2330; margin:0; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { color:#5a6475; margin: 0 0 24px; }
+  textarea { width:100%; box-sizing:border-box; min-height:90px; padding:12px; font:inherit; border:1px solid #cfd5df; border-radius:10px; }
+  button { margin-top:10px; padding:10px 18px; font:inherit; font-weight:600; border:0; border-radius:10px; background:#2457d6; color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+  .chip { background:#fff; border:1px solid #cfd5df; border-radius:999px; padding:6px 12px; font-size:14px; cursor:pointer; }
+  .card { background:#fff; border:1px solid #e1e5ec; border-radius:12px; padding:18px; margin-top:18px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:13px; font-weight:700; text-transform:uppercase; }
+  .answer { background:#e3f4ea; color:#17603a; } .escalate { background:#fdecd8; color:#8a4b08; } .refuse { background:#eceef2; color:#444c5a; }
+  .meta { color:#5a6475; font-size:14px; margin-top:10px; }
+  .reply { margin-top:12px; line-height:1.55; white-space:pre-wrap; }
+  .err { color:#b42318; margin-top:8px; font-size:14px; min-height:1em; }
+  footer { margin-top:30px; font-size:13px; color:#7a8394; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SupportPilot</h1>
+  <p class="sub">An AI support agent for a fictional appliance company. It answers from help articles,
+  escalates anything unsafe or not covered, and refuses off-topic questions. It never guesses.</p>
+
+  <label for="q"><b>Ask a support question</b></label>
+  <textarea id="q" placeholder="e.g. My dishwasher shows E4 and won't drain" aria-describedby="err"></textarea>
+  <div id="err" class="err" aria-live="polite"></div>
+  <button id="go">Send</button>
+
+  <div class="chips" id="chips">
+    <span class="chip">My washer has a mildew odor</span>
+    <span class="chip">Laundry is still damp after a full dry cycle</span>
+    <span class="chip">I smell gas near my stove</span>
+    <span class="chip">I need my $2,000 back for this fridge</span>
+    <span class="chip">What is the capital of France?</span>
+  </div>
+
+  <div id="out"></div>
+  <footer>Hybrid retrieval (BM25 + embeddings) with appliance metadata filtering, safety rules, and an eval harness.
+  Fictional company; for demonstration only.</footer>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+async function ask() {
+  const q = $("q").value.trim();
+  if (q.length < 3) { $("err").textContent = "Type a question first (at least 3 characters)."; return; }
+  $("err").textContent = ""; $("go").disabled = true; $("go").textContent = "Thinking…";
+  try {
+    const r = await fetch("/api/ticket", { method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({ question: q }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || "Request failed");
+    let body = "";
+    if (d.action === "answer") body = `<div class="reply">${esc(d.answer_text)}</div><div class="meta">Source: <b>${esc(d.source_doc)}</b> → “${esc(d.source_heading)}”</div>`;
+    if (d.action === "escalate") body = `<div class="reply">Handing this to a human agent.</div><div class="meta">Reason: ${esc(d.escalate_reason)}</div>`;
+    if (d.action === "refuse") body = `<div class="reply">That's outside what I can help with. I can answer questions about our appliances, orders, warranty, and account.</div>`;
+    $("out").innerHTML = `<div class="card"><span class="badge ${d.action}">${d.action}</span>${body}
+      <div class="meta">${esc(d.justification)} · ${d.latency_ms} ms</div></div>` + $("out").innerHTML;
+  } catch (e) { $("err").textContent = e.message; }
+  finally { $("go").disabled = false; $("go").textContent = "Send"; }
+}
+$("go").addEventListener("click", ask);
+$("q").addEventListener("input", () => { $("err").textContent = ""; });
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) ask(); });
+$("chips").addEventListener("click", (e) => { if (e.target.classList.contains("chip")) { $("q").value = e.target.textContent; ask(); } });
+</script>
+</body>
+</html>
