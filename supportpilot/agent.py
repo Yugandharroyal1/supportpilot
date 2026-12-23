@@ -168,9 +168,11 @@ class SupportAgent:
 
     MIN_SEMANTIC = 0.25  # below this, no article is really about the question
 
-    def __init__(self, doc_dir: Path, mode: str = "bm25", embedder=None):
+    def __init__(self, doc_dir: Path, mode: str = "bm25", embedder=None, use_llm: bool = False, llm=None):
         sections = load_docs(doc_dir)
         self.mode = mode
+        self.use_llm = use_llm
+        self.llm = llm
         self.index = BM25(sections)
         if mode == "hybrid":
             if embedder is None:
@@ -214,10 +216,15 @@ class SupportAgent:
                 if phrase in lowered:
                     return self._escalate(tid, reason, f"Doc '{best.doc}' heading '{best.heading}' says to {phrase}.")
 
+        answer, how = first_sentences(best.text), "extractive"
+        if self.use_llm:
+            from supportpilot.llm import call_ollama, write_reply
+            answer, how = write_reply(q, best.heading, best.text, llm=self.llm or call_ollama)
         return {
             "id": tid,
             "action": "answer",
-            "answer_text": first_sentences(best.text),
+            "answer_text": answer,
+            "reply_source": how,
             "source_doc": best.doc,
             "source_heading": best.heading,
             "justification": f"Doc '{best.doc}' heading '{best.heading}' covers this ({self.mode} score {score:.2f}).",
@@ -234,9 +241,10 @@ def main() -> None:
     p.add_argument("--docs", default="data/docs")
     p.add_argument("--tickets", default="data/tickets.jsonl")
     p.add_argument("--out", default="outputs/results.jsonl")
-    p.add_argument("--mode", choices=["bm25", "hybrid"], default="bm25")
+    p.add_argument("--mode", choices=["bm25", "hybrid"], default="hybrid")
+    p.add_argument("--llm", action="store_true", help="write replies with the local LLM (Ollama)")
     a = p.parse_args()
-    agent = SupportAgent(Path(a.docs), mode=a.mode)
+    agent = SupportAgent(Path(a.docs), mode=a.mode, use_llm=a.llm)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.tickets, encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:

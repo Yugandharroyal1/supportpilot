@@ -38,3 +38,26 @@ class TestAgent(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLLMReplies(unittest.TestCase):
+    """The LLM is mocked so tests run without Ollama."""
+
+    def test_good_llm_reply_is_used(self):
+        from supportpilot.llm import write_reply
+        src = "Error E4 means the dishwasher cannot drain. Check the filter."
+        reply, how = write_reply("E4?", "Water will not drain", src,
+                                 llm=lambda m: "Sorry about that! Code E4 means it can't drain, so please check the filter.")
+        self.assertEqual(how, "llm")
+
+    def test_reply_that_drops_a_fact_falls_back(self):
+        from supportpilot.llm import write_reply
+        src = "Error E4 means the dishwasher cannot drain."
+        reply, how = write_reply("E4?", "x", src, llm=lambda m: "It cannot drain, check the filter.")
+        self.assertEqual((reply, how), (src, "fallback"))
+
+    def test_llm_down_falls_back(self):
+        from supportpilot.llm import write_reply
+        def boom(m):
+            raise ConnectionError("ollama not running")
+        self.assertEqual(write_reply("q", "h", "text", llm=boom)[1], "fallback")
