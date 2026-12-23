@@ -16,6 +16,24 @@ ALPHAS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.6]       # weight on keywords; the rest goe
 THRESHOLDS = [0.25, 0.30, 0.35, 0.40]          # minimum meaning score to trust a match
 
 
+MATCHED = [0.10, 0.15, 0.20, 0.25]               # bar when the hit is about the appliance named
+
+
+def tune_filter() -> None:
+    """Stage 16: with the metadata filter on, tune the lower bar used when the appliance matches."""
+    agent = SupportAgent(Path("data/docs"), mode="hybrid", use_filter=True)
+    results = []
+    for m in MATCHED:
+        agent.MIN_SEMANTIC_MATCHED = m
+        with contextlib.redirect_stdout(io.StringIO()):
+            s = evaluate(tickets="data/validation_tickets.jsonl", agent=agent)
+        action, source = s["action_ok"] / s["total"], s["source_ok"] / s["answers"]
+        results.append((action + source, m, action, source))
+        print(f"matched bar {m:.2f}:  action {action:.1%}  source {source:.1%}")
+    best = max(results)
+    print(f"\nBEST matched bar: {best[1]}  (action {best[2]:.1%}, source {best[3]:.1%})")
+
+
 def main() -> None:
     agent = SupportAgent(Path("data/docs"), mode="hybrid")
     results = []
@@ -38,4 +56,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    tune_filter() if "--filter" in sys.argv else main()

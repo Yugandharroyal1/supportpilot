@@ -87,3 +87,19 @@ class TestRerank(unittest.TestCase):
         agent.MIN_SEMANTIC = 0.0
         r = agent.handle({"id": "x", "question": "clothes still wet after drying cycle"})
         self.assertEqual(r["source_doc"], "dryer")
+
+
+class TestMetadataFilter(unittest.TestCase):
+    def test_detect_appliance(self):
+        from supportpilot.agent import detect_appliance
+        self.assertEqual(detect_appliance("water barely trickles out of the fridge door"), "refrigerator")
+        self.assertEqual(detect_appliance("my dishwasher leaks"), "dishwasher")
+        self.assertEqual(detect_appliance("cake is burnt on the bottom"), "oven_range")
+        self.assertIsNone(detect_appliance("when will my package arrive"))
+        self.assertIsNone(detect_appliance("my washer and dryer both broke"))
+
+    def test_sections_carry_metadata(self):
+        from supportpilot.agent import load_docs
+        secs = load_docs(Path("data/docs"))
+        self.assertTrue(any(s.appliance == "microwave" for s in secs))
+        self.assertTrue(all(s.appliance is None for s in secs if s.doc == "warranty"))
