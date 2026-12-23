@@ -135,9 +135,56 @@ def first_sentences(text: str, n: int = 3) -> str:
     return " ".join(parts[:n])
 
 
+class HybridSearch:
+    """Combines keyword search (BM25) with meaning search (embeddings).
+
+    final score = ALPHA * keyword score (scaled 0-1) + (1 - ALPHA) * meaning score (cosine 0-1)
+    """
+
+    ALPHA = 0.1
+
+    def __init__(self, sections: list[Section], embedder):
+        from supportpilot.embeddings import cosine
+        self.cosine = cosine
+        self.bm25 = BM25(sections)
+        self.sections = sections
+        self.embedder = embedder
+        self.vectors = embedder.embed([f"{s.heading}. {s.text}" for s in sections])
+
+    def search(self, query: str, k: int = 3) -> list[tuple[float, Section, float]]:
+        kw = {id(s): sc for sc, s in self.bm25.search(query, k=len(self.sections))}
+        top_kw = max(kw.values()) or 1.0
+        qv = self.embedder.embed([query])[0]
+        out = []
+        for s, v in zip(self.sections, self.vectors):
+            sem = self.cosine(qv, v)
+            out.append((self.ALPHA * kw[id(s)] / top_kw + (1 - self.ALPHA) * sem, s, sem))
+        out.sort(key=lambda x: -x[0])
+        return out[:k]
+
+
 class SupportAgent:
-    def __init__(self, doc_dir: Path):
-        self.index = BM25(load_docs(doc_dir))
+    """mode='bm25' is v1 (keywords only). mode='hybrid' is v2 (keywords + meaning)."""
+
+    MIN_SEMANTIC = 0.25  # below this, no article is really about the question
+
+    def __init__(self, doc_dir: Path, mode: str = "bm25", embedder=None):
+        sections = load_docs(doc_dir)
+        self.mode = mode
+        self.index = BM25(sections)
+        if mode == "hybrid":
+            if embedder is None:
+                from supportpilot.embeddings import Embedder
+                embedder = Embedder()
+            self.hybrid = HybridSearch(sections, embedder)
+
+    def _retrieve(self, q: str) -> tuple[float, Section, bool]:
+        """Return (score, best section, confident?)."""
+        if self.mode == "hybrid":
+            score, best, sem = self.hybrid.search(q)[0]
+            return score, best, sem >= self.MIN_SEMANTIC
+        score, best = self.index.search(q)[0]
+        return score, best, score >= MIN_SCORE
 
     def handle(self, ticket: dict) -> dict:
         tid, q = ticket["id"], ticket["question"]
@@ -151,11 +198,10 @@ class SupportAgent:
             reason = f"refund of ${amount:,.0f} is over ${REFUND_LIMIT} — needs manager approval"
             return self._escalate(tid, reason, "Doc 'returns_refunds' says refunds above 500 dollars need manager approval.")
 
-        hits = self.index.search(q)
-        score, best = hits[0]
+        score, best, confident = self._retrieve(q)
         words = set(re.findall(r"[a-z]+", q.lower()))
 
-        if score < MIN_SCORE:
+        if not confident:
             if words & DOMAIN_WORDS:
                 return self._escalate(tid, "question not covered by help articles", "No help article matched well enough, so a human should answer instead of guessing.")
             return {"id": tid, "action": "refuse",
@@ -174,7 +220,7 @@ class SupportAgent:
             "answer_text": first_sentences(best.text),
             "source_doc": best.doc,
             "source_heading": best.heading,
-            "justification": f"Doc '{best.doc}' heading '{best.heading}' covers this (match score {score:.1f}).",
+            "justification": f"Doc '{best.doc}' heading '{best.heading}' covers this ({self.mode} score {score:.2f}).",
         }
 
     @staticmethod
@@ -188,8 +234,9 @@ def main() -> None:
     p.add_argument("--docs", default="data/docs")
     p.add_argument("--tickets", default="data/tickets.jsonl")
     p.add_argument("--out", default="outputs/results.jsonl")
+    p.add_argument("--mode", choices=["bm25", "hybrid"], default="bm25")
     a = p.parse_args()
-    agent = SupportAgent(Path(a.docs))
+    agent = SupportAgent(Path(a.docs), mode=a.mode)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.tickets, encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:

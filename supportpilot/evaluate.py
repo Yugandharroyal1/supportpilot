@@ -8,8 +8,8 @@ from pathlib import Path
 from supportpilot.agent import SupportAgent
 
 
-def evaluate(docs: str = "data/docs", tickets: str = "data/tickets.jsonl") -> dict:
-    agent = SupportAgent(Path(docs))
+def evaluate(docs: str = "data/docs", tickets: str = "data/tickets.jsonl", mode: str = "bm25", agent=None) -> dict:
+    agent = agent or SupportAgent(Path(docs), mode=mode)
     rows = [json.loads(l) for l in open(tickets, encoding="utf-8") if l.strip()]
     stats = {"total": 0, "action_ok": 0, "answers": 0, "source_ok": 0, "phrase_total": 0, "phrase_ok": 0}
     by_action: dict[str, list[int]] = {}
@@ -40,7 +40,7 @@ def evaluate(docs: str = "data/docs", tickets: str = "data/tickets.jsonl") -> di
     ms = (time.perf_counter() - t0) * 1000 / max(1, len(rows))
 
     pct = lambda a, b: f"{100 * a / b:.1f}% ({a}/{b})" if b else "n/a"
-    print("SupportPilot v1 evaluation")
+    print(f"SupportPilot evaluation  |  mode={agent.mode}  |  {tickets}")
     print("-" * 40)
     print("Action accuracy   :", pct(stats["action_ok"], stats["total"]))
     for act, (a, b) in sorted(by_action.items()):
@@ -55,5 +55,28 @@ def evaluate(docs: str = "data/docs", tickets: str = "data/tickets.jsonl") -> di
     return stats
 
 
+def compare() -> None:
+    """Run v1 (bm25) and v2 (hybrid) on both ticket sets."""
+    v1 = SupportAgent(Path("data/docs"), mode="bm25")
+    v2 = SupportAgent(Path("data/docs"), mode="hybrid")
+    for t in ("data/tickets.jsonl", "data/holdout_tickets.jsonl"):
+        for agent in (v1, v2):
+            evaluate(tickets=t, agent=agent)
+            print()
+
+
 if __name__ == "__main__":
-    evaluate()
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("--mode", choices=["bm25", "hybrid"], default="bm25")
+    p.add_argument("--tickets", default="data/tickets.jsonl")
+    p.add_argument("--compare", action="store_true", help="v1 vs v2 on dev and held-out sets")
+    p.add_argument("--alpha", type=float, help="hybrid keyword weight (from tune.py)")
+    p.add_argument("--threshold", type=float, help="hybrid min meaning score (from tune.py)")
+    a = p.parse_args()
+    if a.alpha is not None:
+        from supportpilot.agent import HybridSearch
+        HybridSearch.ALPHA = a.alpha
+    if a.threshold is not None:
+        SupportAgent.MIN_SEMANTIC = a.threshold
+    compare() if a.compare else evaluate(tickets=a.tickets, mode=a.mode)

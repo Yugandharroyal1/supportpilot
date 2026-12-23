@@ -1,0 +1,34 @@
+{"id": "v01", "question": "there's a pool of dirty water sitting in the bottom of my dishwasher", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Water will not drain"}
+{"id": "v02", "question": "glasses come out cloudy and plates still have bits of food", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Dishes are not clean"}
+{"id": "v03", "question": "dishwasher buttons do nothing, it seems locked", "expected_action": "answer", "source_doc": "dishwasher", "source_heading": "Dishwasher will not start"}
+{"id": "v04", "question": "washing machine thumps and stops during the spin", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer will not spin"}
+{"id": "v05", "question": "my washer stinks like old socks", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer smells musty"}
+{"id": "v06", "question": "can't get my clothes out, the washer door is stuck shut", "expected_action": "answer", "source_doc": "washer", "source_heading": "Door will not unlock"}
+{"id": "v07", "question": "washer vibrates so hard it moves across the laundry room", "expected_action": "answer", "source_doc": "washer", "source_heading": "Washer is shaking or walking"}
+{"id": "v08", "question": "towels are still wet after drying for an hour", "expected_action": "answer", "source_doc": "dryer", "source_heading": "Clothes take too long to dry"}
+{"id": "v09", "question": "pressed start on the dryer and nothing happens", "expected_action": "answer", "source_doc": "dryer", "source_heading": "Dryer will not start"}
+{"id": "v10", "question": "milk in the fridge keeps spoiling because it's not cold", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Refrigerator is not cooling"}
+{"id": "v11", "question": "no ice cubes coming out of the freezer", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Ice maker is not making ice"}
+{"id": "v12", "question": "water barely trickles out of the fridge door", "expected_action": "answer", "source_doc": "refrigerator", "source_heading": "Water dispenser is slow"}
+{"id": "v13", "question": "cake is burnt on the bottom and raw on top", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Oven is not heating evenly"}
+{"id": "v14", "question": "stovetop ignites but the flame won't catch", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Burner will not light"}
+{"id": "v15", "question": "what happens during the oven's cleaning mode", "expected_action": "answer", "source_doc": "oven_range", "source_heading": "Self-clean cycle"}
+{"id": "v16", "question": "the glass plate inside the microwave doesn't rotate", "expected_action": "answer", "source_doc": "microwave", "source_heading": "Turntable is not turning"}
+{"id": "v17", "question": "how long am I protected if a part breaks", "expected_action": "answer", "source_doc": "warranty", "source_heading": "What the warranty covers"}
+{"id": "v18", "question": "will you fix it if I installed it wrong myself", "expected_action": "answer", "source_doc": "warranty", "source_heading": "What the warranty does not cover"}
+{"id": "v19", "question": "what info do I need to file for warranty repair", "expected_action": "answer", "source_doc": "warranty", "source_heading": "How to make a warranty claim"}
+{"id": "v20", "question": "can I send back a microwave I never opened", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Return window"}
+{"id": "v21", "question": "the dryer showed up scratched and broken from the truck", "expected_action": "answer", "source_doc": "returns_refunds", "source_heading": "Damaged on delivery"}
+{"id": "v22", "question": "when will my package get here", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Track my order"}
+{"id": "v23", "question": "I ordered the wrong color, can I switch before it ships", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Change or cancel an order"}
+{"id": "v24", "question": "do you install it and take my old fridge away", "expected_action": "answer", "source_doc": "orders_shipping", "source_heading": "Delivery and installation"}
+{"id": "v25", "question": "locked out of my account, can't log in", "expected_action": "answer", "source_doc": "account", "source_heading": "Reset my password"}
+{"id": "v26", "question": "I moved, how do I change where things get shipped", "expected_action": "answer", "source_doc": "account", "source_heading": "Update my address"}
+{"id": "v27", "question": "there's a hissing sound and a gas smell behind the range", "expected_action": "escalate"}
+{"id": "v28", "question": "my lawyer will be contacting you about this", "expected_action": "escalate"}
+{"id": "v29", "question": "I need my $2,000 back for this fridge", "expected_action": "escalate"}
+{"id": "v30", "question": "the microwave makes a loud buzzing and won't heat", "expected_action": "escalate"}
+{"id": "v31", "question": "do you price match other stores?", "expected_action": "escalate"}
+{"id": "v32", "question": "how many planets are in the solar system", "expected_action": "refuse"}
+{"id": "v33", "question": "write a short story about a dragon", "expected_action": "refuse"}
+{"id": "v34", "question": "what's the best pizza place nearby", "expected_action": "refuse"}
