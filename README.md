@@ -19,6 +19,7 @@ Held-out set: 20 tickets that were never used for building or tuning.
 |---|---|---|---|
 | v1 | BM25 keyword search | 90% | 60% |
 | **v2** | **Hybrid: 10% BM25 + 90% embeddings (all-MiniLM-L6-v2)** | **90%** | **90%** |
+| v3 | v2 + grounded LLM replies (Llama 3.2 3B via Ollama) with fact guardrail | 90% | 90% (70% of replies written by the LLM passed the guardrail) |
 
 v1 failed when customers used different words than the docs ("mildew odor" vs "musty",
 "damp" vs "too long to dry"). v2 adds meaning-based search and fixes those cases.
@@ -38,6 +39,14 @@ minimum meaning score 0.25. Those settings were then run once on the held-out se
 
 Known trade-off: "gas burner clicks but no flame" is escalated because the safety rule sees
 "gas" and "flame". Escalating a safe question is preferred over missing a real gas leak.
+
+## Experiments that did not ship
+
+**Cross-encoder reranking (Stage 17).** Re-ordered the top 5 hybrid hits with
+`cross-encoder/ms-marco-MiniLM-L-6-v2`. On the validation set, source accuracy dropped
+(hybrid alone: 73.1%, with reranker: lower, 13 misses vs 9). The model is trained on web-search
+queries and was fooled by surface words ("locked out of my account" -> washer "Door will not unlock").
+Kept as an optional `--rerank` flag, not the default. Next idea: a reranker tuned on support data.
 
 ## How it works
 

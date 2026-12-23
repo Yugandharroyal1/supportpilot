@@ -42,7 +42,7 @@ def evaluate(docs: str = "data/docs", tickets: str = "data/tickets.jsonl", mode:
     ms = (time.perf_counter() - t0) * 1000 / max(1, len(rows))
 
     pct = lambda a, b: f"{100 * a / b:.1f}% ({a}/{b})" if b else "n/a"
-    print(f"SupportPilot evaluation  |  mode={agent.mode}  |  {tickets}")
+    print(f"SupportPilot evaluation  |  mode={agent.mode}{' + rerank' if getattr(agent, 'rerank', False) else ''}  |  {tickets}")
     print("-" * 40)
     print("Action accuracy   :", pct(stats["action_ok"], stats["total"]))
     for act, (a, b) in sorted(by_action.items()):
@@ -78,6 +78,7 @@ if __name__ == "__main__":
     p.add_argument("--alpha", type=float, help="hybrid keyword weight (from tune.py)")
     p.add_argument("--threshold", type=float, help="hybrid min meaning score (from tune.py)")
     p.add_argument("--llm", action="store_true", help="write replies with the local LLM (Ollama)")
+    p.add_argument("--rerank", action="store_true", help="re-order top hits with a cross-encoder (Stage 17)")
     a = p.parse_args()
     if a.alpha is not None:
         from supportpilot.agent import HybridSearch
@@ -87,4 +88,4 @@ if __name__ == "__main__":
     if a.compare:
         compare()
     else:
-        evaluate(tickets=a.tickets, agent=SupportAgent(Path("data/docs"), mode=a.mode, use_llm=a.llm))
+        evaluate(tickets=a.tickets, agent=SupportAgent(Path("data/docs"), mode=a.mode, use_llm=a.llm, rerank=a.rerank))

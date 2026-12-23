@@ -122,7 +122,8 @@ class BM25:
 
 
 def refund_amount(text: str) -> float | None:
-    if not re.search(r"\brefund", text, re.I):
+    # Money-back requests count even without the word "refund" ("I need my $2,000 back").
+    if not re.search(r"\b(refund\w*|reimburs\w*|money back|back for|my \$[\d,]+ back|charge ?back)\b", text, re.I):
         return None
     m = re.search(r"\$\s?([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:dollars|usd)", text, re.I)
     if not m:
@@ -166,13 +167,20 @@ class HybridSearch:
 class SupportAgent:
     """mode='bm25' is v1 (keywords only). mode='hybrid' is v2 (keywords + meaning)."""
 
+    RERANK_TOP_K = 5     # how many hybrid hits the reranker re-orders
     MIN_SEMANTIC = 0.25  # below this, no article is really about the question
 
-    def __init__(self, doc_dir: Path, mode: str = "bm25", embedder=None, use_llm: bool = False, llm=None):
+    def __init__(self, doc_dir: Path, mode: str = "bm25", embedder=None, use_llm: bool = False, llm=None,
+                 rerank: bool = False, reranker=None):
         sections = load_docs(doc_dir)
         self.mode = mode
         self.use_llm = use_llm
         self.llm = llm
+        self.rerank = rerank
+        self.reranker = reranker
+        if rerank and reranker is None:
+            from supportpilot.rerank import Reranker
+            self.reranker = Reranker()
         self.index = BM25(sections)
         if mode == "hybrid":
             if embedder is None:
@@ -183,7 +191,12 @@ class SupportAgent:
     def _retrieve(self, q: str) -> tuple[float, Section, bool]:
         """Return (score, best section, confident?)."""
         if self.mode == "hybrid":
-            score, best, sem = self.hybrid.search(q)[0]
+            hits = self.hybrid.search(q, k=self.RERANK_TOP_K if self.rerank else 1)
+            if self.rerank:
+                # Stage 17: a cross-encoder reads question + section together and re-orders the top hits.
+                order = self.reranker.rank(q, [f"{s.heading}. {s.text}" for _, s, _ in hits])
+                hits = [hits[i] for i in order]
+            score, best, sem = hits[0]
             return score, best, sem >= self.MIN_SEMANTIC
         score, best = self.index.search(q)[0]
         return score, best, score >= MIN_SCORE
@@ -243,8 +256,9 @@ def main() -> None:
     p.add_argument("--out", default="outputs/results.jsonl")
     p.add_argument("--mode", choices=["bm25", "hybrid"], default="hybrid")
     p.add_argument("--llm", action="store_true", help="write replies with the local LLM (Ollama)")
+    p.add_argument("--rerank", action="store_true", help="re-order top hits with a cross-encoder")
     a = p.parse_args()
-    agent = SupportAgent(Path(a.docs), mode=a.mode, use_llm=a.llm)
+    agent = SupportAgent(Path(a.docs), mode=a.mode, use_llm=a.llm, rerank=a.rerank)
     out = Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(a.tickets, encoding="utf-8") as f, open(out, "w", encoding="utf-8") as w:

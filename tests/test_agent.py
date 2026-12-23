@@ -61,3 +61,29 @@ class TestLLMReplies(unittest.TestCase):
         def boom(m):
             raise ConnectionError("ollama not running")
         self.assertEqual(write_reply("q", "h", "text", llm=boom)[1], "fallback")
+
+
+class TestRerank(unittest.TestCase):
+    def test_reranker_reorders_hits(self):
+        import hashlib, math
+        from supportpilot.agent import SupportAgent, tokenize
+
+        class FakeEmbed:
+            def embed(self, texts):
+                out = []
+                for t in texts:
+                    v = [0.0] * 64
+                    for w in tokenize(t):
+                        v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 64] += 1
+                    n = math.sqrt(sum(x * x for x in v)) or 1
+                    out.append([x / n for x in v])
+                return out
+
+        class PickDryer:  # pretends to be a smart reranker that prefers the dryer section
+            def rank(self, q, passages):
+                return sorted(range(len(passages)), key=lambda i: "dry" not in passages[i].lower())
+
+        agent = SupportAgent(Path("data/docs"), mode="hybrid", embedder=FakeEmbed(), rerank=True, reranker=PickDryer())
+        agent.MIN_SEMANTIC = 0.0
+        r = agent.handle({"id": "x", "question": "clothes still wet after drying cycle"})
+        self.assertEqual(r["source_doc"], "dryer")
